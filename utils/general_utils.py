@@ -256,7 +256,7 @@ def read_propagted_depth(path):
 
     return depth, cost, normal
 
-def load_pairs_relation(path):
+def load_pairs_relation(path, all_views=False):
     pairs_relation = []
     num = 0
     with open(path, 'r') as file:
@@ -276,17 +276,21 @@ def load_pairs_relation(path):
             #only fetch the first 4 src images
             for j in range(num_src_images):
                 id, score = int(src_images_infos[2*j]), int(src_images_infos[2*j+1])
-                #the idx needs to align to the training images
-                if score <= 0.0 or id % 8 == 0:
+                if score <= 0.0:
                     continue
-                id = (id // 8) * 7 + (id % 8) - 1
-                pairs.append(id)
+                if all_views:
+                    pairs.append(id)
+                else:
+                    # The upstream --eval split omits every eighth image.
+                    if id % 8 == 0:
+                        continue
+                    id = (id // 8) * 7 + (id % 8) - 1
+                    pairs.append(id)
                 
                 if len(pairs) > 3:
                     break
                 
-            if ref_image_id % 8 != 0:
-                #only load the training images
+            if all_views or ref_image_id % 8 != 0:
                 pairs_relation.append(pairs)
             else:
                 num = num + 1

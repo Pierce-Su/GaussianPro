@@ -43,7 +43,7 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
     
     #read the overlapping txt
     if opt.dataset == '360' and opt.depth_loss:
-        pairs = load_pairs_relation(opt.pair_path)
+        pairs = load_pairs_relation(opt.pair_path, opt.all_views)
     
     gaussians.training_setup(opt)
     if checkpoint:
